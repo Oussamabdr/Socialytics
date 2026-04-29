@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sociallytics BI Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <header class="hero">
+    <div class="hero-text">
+      <p class="badge">Sociallytics BI</p>
+      <h1>Interactions, visionnage et revenus en temps quasi-reel</h1>
+      <p class="subtitle">
+        Tableau de bord analytique base sur le Data Warehouse. Filtrez par periode, categorie de contenu,
+        profil de membre et annonceur pour analyser la performance.
+      </p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <span>Total Interactions</span>
+        <strong id="kpi-interactions">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Taux de clic</span>
+        <strong id="kpi-click-rate">0%</strong>
+      </div>
+      <div class="stat-card">
+        <span>Visionnage total</span>
+        <strong id="kpi-watch">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Revenu total</span>
+        <strong id="kpi-revenue">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <section class="filters">
+    <div class="filter">
+      <label for="filter-period">Periode</label>
+      <select id="filter-period"></select>
+    </div>
+    <div class="filter">
+      <label for="filter-category">Categorie contenu</label>
+      <select id="filter-category"></select>
+    </div>
+    <div class="filter">
+      <label for="filter-action">Action</label>
+      <select id="filter-action"></select>
+    </div>
+    <div class="filter">
+      <label for="filter-advertiser">Annonceur</label>
+      <select id="filter-advertiser"></select>
+    </div>
+    <div class="filter">
+      <label for="filter-profile">Profil membre</label>
+      <select id="filter-profile"></select>
+    </div>
+    <div class="filter topx">
+      <label for="filter-topx">Top createurs (clics)</label>
+      <input id="filter-topx" type="range" min="3" max="10" value="5" />
+      <span id="topx-value">5</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-header">
+        <h3>Interactions par type</h3>
+        <p>Clic, skip, react</p>
+      </div>
+      <canvas id="chart-action"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Interactions par periode</h3>
+        <p>Volume d'activite mensuelle</p>
+      </div>
+      <canvas id="chart-period"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Top createurs (clics)</h3>
+        <p>Classement par categorie et periode</p>
+      </div>
+      <canvas id="chart-creators"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Temps de visionnage</h3>
+        <p>Totaux par annonceur</p>
+      </div>
+      <canvas id="chart-watch"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Revenus par annonceur</h3>
+        <p>Contribution business</p>
+      </div>
+      <canvas id="chart-revenue"></canvas>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <div class="table-header">
+      <h3>Detail des interactions</h3>
+      <p>Extrait filtrable (10 lignes)</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Periode</th>
+            <th>Annonceur</th>
+            <th>Contenu</th>
+            <th>Createur</th>
+            <th>Action</th>
+            <th>Profil</th>
+            <th>Visionnage</th>
+            <th>Revenu</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="schema-section">
+    <div class="schema-header">
+      <h3>Schema du Data Warehouse</h3>
+      <p>Representation en etoile et en flocon de neige (snowflake).</p>
+    </div>
+    <div class="schema-grid">
+      <div class="schema-card">
+        <h4>Star Schema</h4>
+        <pre class="mermaid">
+graph TD
+  FACT[FACT_INTERACTION]
+  FACT --> DIM_MEMBRE
+  FACT --> DIM_PUBLICITE
+  FACT --> DIM_CONTENU
+  FACT --> DIM_ACTION
+  FACT --> DIM_TEMPS
+  DIM_MEMBRE --> DIM_REGION
+        </pre>
+      </div>
+      <div class="schema-card">
+        <h4>Snowflake Schema</h4>
+        <pre class="mermaid">
+graph TD
+  FACT[FACT_INTERACTION]
+  FACT --> DIM_MEMBRE
+  FACT --> DIM_PUBLICITE
+  FACT --> DIM_CONTENU
+  FACT --> DIM_ACTION
+  FACT --> DIM_TEMPS
+  DIM_MEMBRE --> DIM_REGION
+  DIM_PUBLICITE --> DIM_ANNONCEUR
+  DIM_PUBLICITE --> DIM_PRODUIT
+  DIM_CONTENU --> DIM_CREATEUR
+  DIM_CONTENU --> DIM_CATEGORIE_CONTENU
+        </pre>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
